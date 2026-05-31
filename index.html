@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Opening Lab</title>
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23287c71"/><text x="32" y="45" text-anchor="middle" font-size="42" fill="white">♞</text></svg>' />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="board-shell" aria-label="開局練習棋盤">
+        <div class="topbar">
+          <div>
+            <h1>Opening Lab</h1>
+            <p id="lineTitle">載入一條 PGN 開始練習</p>
+          </div>
+          <div class="score">
+            <span id="scoreCorrect">0</span>
+            <small>correct</small>
+            <span id="scoreWrong">0</span>
+            <small>miss</small>
+          </div>
+        </div>
+        <div id="evalBar" class="eval-bar" aria-label="Evaluation bar">
+          <div id="evalFill" class="eval-fill"></div>
+          <span id="evalText">0.00</span>
+        </div>
+        <div id="reviewBadge" class="review-badge hidden" aria-live="polite"></div>
+        <div id="board" class="board" aria-label="Chess board"></div>
+        <div class="controls">
+          <button id="newRepBtn" type="button">新練習</button>
+          <button id="hintBtn" type="button">提示</button>
+          <button id="undoBtn" type="button">退一步</button>
+          <button id="flipBtn" type="button">翻轉</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel mode-panel">
+          <div class="mode-tabs" aria-label="Mode">
+            <button id="practiceModeBtn" class="active" type="button">Practice</button>
+            <button id="reviewModeBtn" type="button">Review</button>
+          </div>
+        </section>
+
+        <section class="panel setup-panel practice-panel">
+          <div class="panel-title">
+            <h2>Opening</h2>
+          </div>
+          <div class="preset-box">
+            <label for="openingPreset">Common openings</label>
+            <select id="openingPreset" aria-label="Common openings"></select>
+          </div>
+          <div class="row">
+            <select id="practiceColor" aria-label="練習方">
+              <option value="white">我練白方</option>
+              <option value="black">我練黑方</option>
+            </select>
+            <button id="loadBtn" type="button">Start</button>
+          </div>
+          <details id="setupDetails">
+            <summary>
+              <span>Custom PGN</span>
+              <small id="setupSummary">Sicilian Defense - Najdorf</small>
+            </summary>
+            <div class="panel-title">
+              <h2>PGN 匯入</h2>
+              <button id="loadSampleBtn" type="button">範例</button>
+            </div>
+            <textarea id="pgnInput" spellcheck="false" placeholder="貼上 PGN，例如：&#10;1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6"></textarea>
+          </details>
+        </section>
+
+        <section class="panel practice-panel">
+          <h2>狀態</h2>
+          <div id="status" class="status">尚未載入開局線。</div>
+          <div id="hint" class="hint"></div>
+        </section>
+
+        <section class="panel review-panel hidden">
+          <div class="panel-title">
+            <h2>Game review</h2>
+            <div class="review-actions">
+              <button id="reviewBtn" type="button">Analyze PGN</button>
+              <button id="stopReviewBtn" type="button" disabled>Stop</button>
+            </div>
+          </div>
+          <div class="chesscom-tools">
+            <div class="row compact-row">
+              <input id="chesscomUser" type="text" placeholder="Chess.com username" />
+              <button id="fetchChesscomBtn" type="button">Fetch</button>
+            </div>
+            <select id="chesscomGames" aria-label="Chess.com games">
+              <option value="">Recent public games</option>
+            </select>
+          </div>
+          <div class="review-settings">
+            <label>
+              Depth
+              <select id="reviewDepth">
+                <option value="6">6 fast</option>
+                <option value="8" selected>8 balanced</option>
+                <option value="10">10 deeper</option>
+              </select>
+            </label>
+            <label>
+              Moves
+              <select id="reviewLimit">
+                <option value="40">40 ply</option>
+                <option value="60" selected>60 ply</option>
+                <option value="999">Full game</option>
+              </select>
+            </label>
+          </div>
+          <textarea id="reviewPgnInput" spellcheck="false" placeholder="Review PGN appears here, or paste one manually."></textarea>
+          <div id="reviewSummary" class="review-summary"></div>
+          <div class="review-progress" aria-label="Review progress">
+            <div id="reviewProgressFill"></div>
+          </div>
+          <div class="review-nav">
+            <button id="rewindReviewBtn" type="button" disabled>Rewind</button>
+            <button id="prevReviewBtn" type="button" disabled>Prev</button>
+            <button id="nextReviewBtn" type="button" disabled>Next</button>
+            <button id="bestReviewBtn" type="button" disabled>Best</button>
+            <button id="showReviewBtn" type="button" disabled>Show</button>
+            <button id="backReviewBtn" type="button" disabled>Back</button>
+          </div>
+          <div id="reviewStatus" class="status">Stockfish ready after first analysis.</div>
+          <ol id="reviewList" class="review-list"></ol>
+        </section>
+
+        <section class="panel practice-panel">
+          <h2>走法</h2>
+          <ol id="moveList" class="move-list"></ol>
+        </section>
+
+        <section class="panel practice-panel">
+          <h2>熟練度</h2>
+          <div class="stats">
+            <div><strong id="statLines">0</strong><span>lines</span></div>
+            <div><strong id="statSeen">0</strong><span>seen</span></div>
+            <div><strong id="statAccuracy">0%</strong><span>accuracy</span></div>
+          </div>
+          <button id="resetMasteryBtn" class="full-btn" type="button">Reset mastery</button>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

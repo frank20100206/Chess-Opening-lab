@@ -1,0 +1,22 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Dependency folders if this later becomes a Node project
+node_modules/
+
+# Local environment files
+.env
+.env.*
+
+# Build output, if added later
+dist/
+build/
